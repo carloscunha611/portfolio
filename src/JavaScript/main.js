@@ -1,16 +1,28 @@
 /* User infos */
 async function getGitHubProfileInfos() {
-  const url = `https://api.github.com/users/carloscunha611`
+  const url = 'https://api.github.com/users/carloscunha611'
 
-  const response = await fetch(url)
-  const data = await response.json()
+  try {
+    const response = await fetch(url)
+    if (!response.ok) return
 
-  userImage.src = data.avatar_url
-  userBio.textContent = data.bio
-  commits.textContent = data.public_repos
-  followers.textContent = data.followers
-  following.textContent = data.following
-  userImageMobile.src = data.avatar_url
+    const data = await response.json()
+    const userImage = document.getElementById('userImage')
+    const userBio = document.getElementById('userBio')
+    const commits = document.getElementById('commits')
+    const followers = document.getElementById('followers')
+    const following = document.getElementById('following')
+    const userImageMobile = document.getElementById('userImageMobile')
+
+    if (userImage) userImage.src = data.avatar_url
+    if (userBio) userBio.textContent = data.bio
+    if (commits) commits.textContent = data.public_repos
+    if (followers) followers.textContent = data.followers
+    if (following) following.textContent = data.following
+    if (userImageMobile) userImageMobile.src = data.avatar_url
+  } catch {
+    // Ignora erro de rede para evitar quebra da interface.
+  }
 }
 
 getGitHubProfileInfos()
@@ -46,14 +58,14 @@ class FormSubmit {
 
   onSubmission(event) {
     event.preventDefault()
-    event.target.disabled = true
-    event.target.innerText = 'Enviando...'
+    this.formButton.disabled = true
+    this.formButton.innerText = 'Enviando...'
   }
 
   async sendForm(event) {
     try {
       this.onSubmission(event)
-      await fetch(this.url, {
+      const response = await fetch(this.url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -61,15 +73,19 @@ class FormSubmit {
         },
         body: JSON.stringify(this.getFormObject())
       })
+
+      if (!response.ok) {
+        throw new Error('Falha ao enviar formulário')
+      }
+
       this.displaySuccess()
-    } catch (error) {
+    } catch {
       this.displayError()
-      throw new Error(error)
     }
   }
 
   init() {
-    if (this.form) this.formButton.addEventListener('click', this.sendForm)
+    if (this.form) this.form.addEventListener('submit', this.sendForm)
     return this
   }
 }
@@ -110,36 +126,43 @@ const formComplete = `
 const formSubmit = new FormSubmit({
   form: '[data-form]',
   button: '[data-button]',
-  success: `<h1 class='success' data-aos="fade-down">Mensagem enviada com <span class= 'success_'>sucesso</span>!</h1>
+  success: `<h1 class='success' data-aos="fade-down">Mensagem enviada com <span class='success_'>sucesso</span>!</h1>
   ${formComplete}
   `,
-  error: `"<h1 class='error' data-aos="fade-down">Não foi possível enviar sua mensagem.</h1>
+  error: `<h1 class='error' data-aos="fade-down">Não foi possível enviar sua mensagem.</h1>
   ${formComplete}
   `
 })
 formSubmit.init()
 
 /* MENU */
-const menuClose = e => {
+const menuClose = () => {
   const aside = document.getElementById('aside')
   const menuButton = document.getElementById('menubutton')
+
+  if (!aside || !menuButton) return
+
   menuButton.classList.toggle('close')
   aside.classList.toggle('navBar-close')
 }
 
 const invisibleView = document.querySelector('.invisibleView')
-invisibleView.addEventListener('click', e => {
+invisibleView?.addEventListener('click', () => {
   const menuButton = document.getElementById('menubutton')
   const aside = document.getElementById('aside')
+
+  if (!aside || !menuButton) return
 
   menuButton.classList.toggle('close')
   aside.classList.toggle('navBar-close')
 })
 
 const aside = document.getElementById('aside')
-const navHeight = aside.offsetHeight
+const navHeight = aside?.offsetHeight ?? 0
 
 const changeMenuWhenScroll = () => {
+  if (!aside) return
+
   if (window.scrollY >= navHeight) {
     aside.classList.add('scroll')
   } else {
@@ -163,7 +186,10 @@ const activeMenuSection = () => {
     const menuItem = document.querySelector(
       `nav div.buttons ul li a[href*="${sectionId}"]`
     )
-    menuItem.classList.toggle('active', checkpointStart && checkpointEnd)
+
+    if (menuItem) {
+      menuItem.classList.toggle('active', checkpointStart && checkpointEnd)
+    }
   }
 }
 
@@ -228,6 +254,8 @@ const imagens = [
 
 imagens.forEach(function (imagem) {
   const element = document.getElementById(imagem.id)
+  if (!element) return
+
   element.addEventListener('mouseover', function () {
     element.setAttribute('src', imagem.gifUrl)
   })
