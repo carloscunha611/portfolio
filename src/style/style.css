@@ -224,9 +224,18 @@ aside.navBar-close #menubutton .button-close {
   display: none;
 }
 
+.mobile-menu-toggle {
+  display: none;
+}
+
 /* Main sections */
 main {
   padding-left: 280px;
+  transition: padding-left 0.25s ease;
+}
+
+body.menu-collapsed main {
+  padding-left: 72px;
 }
 
 .section-screen {
@@ -590,12 +599,18 @@ form textarea:focus {
 
 /* Footer */
 footer {
-  margin-left: 280px;
+  margin-left: 0;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   padding: 1.4rem clamp(1rem, 3vw, 2.2rem);
   color: var(--text-muted);
   display: grid;
   gap: 0.8rem;
+  transition: padding-left 0.25s ease;
+  padding-left: calc(280px + clamp(1rem, 3vw, 2.2rem));
+}
+
+body.menu-collapsed footer {
+  padding-left: calc(72px + clamp(1rem, 3vw, 2.2rem));
 }
 
 .by span {
@@ -687,6 +702,19 @@ footer {
     width: 46px;
     height: 46px;
     border-radius: 12px;
+  }
+
+
+  .mobile-menu-toggle {
+    width: 2.4rem;
+    height: 2.4rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    background: rgba(14, 24, 50, 0.85);
+    font-size: 1.2rem;
   }
 
   .navBar-mobile .buttonList {

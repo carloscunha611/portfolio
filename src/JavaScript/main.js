@@ -136,14 +136,20 @@ const formSubmit = new FormSubmit({
 formSubmit.init()
 
 /* MENU */
+const updateMenuState = (aside, menuButton) => {
+  const isCollapsed = aside.classList.contains('navBar-close')
+  menuButton.classList.toggle('close', isCollapsed)
+  document.body.classList.toggle('menu-collapsed', isCollapsed)
+}
+
 const menuClose = () => {
   const aside = document.getElementById('aside')
   const menuButton = document.getElementById('menubutton')
 
   if (!aside || !menuButton) return
 
-  menuButton.classList.toggle('close')
   aside.classList.toggle('navBar-close')
+  updateMenuState(aside, menuButton)
 }
 
 const invisibleView = document.querySelector('.invisibleView')
@@ -153,11 +159,16 @@ invisibleView?.addEventListener('click', () => {
 
   if (!aside || !menuButton) return
 
-  menuButton.classList.toggle('close')
-  aside.classList.toggle('navBar-close')
+  aside.classList.add('navBar-close')
+  updateMenuState(aside, menuButton)
 })
 
 const aside = document.getElementById('aside')
+const menuButton = document.getElementById('menubutton')
+if (aside && menuButton) {
+  updateMenuState(aside, menuButton)
+}
+
 const navHeight = aside?.offsetHeight ?? 0
 
 const changeMenuWhenScroll = () => {
