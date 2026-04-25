@@ -41,10 +41,12 @@ class FormSubmit {
 
   displaySuccess() {
     this.form.innerHTML = this.settings.success
+    this.formButton = this.form.querySelector(this.settings.button)
   }
 
   displayError() {
     this.form.innerHTML = this.settings.error
+    this.formButton = this.form.querySelector(this.settings.button)
   }
 
   getFormObject() {
@@ -58,6 +60,8 @@ class FormSubmit {
 
   onSubmission(event) {
     event.preventDefault()
+    this.formButton = this.form.querySelector(this.settings.button)
+    if (!this.formButton) return
     this.formButton.disabled = true
     this.formButton.innerText = 'Enviando...'
   }
@@ -81,6 +85,10 @@ class FormSubmit {
       this.displaySuccess()
     } catch {
       this.displayError()
+      if (this.formButton) {
+        this.formButton.disabled = false
+        this.formButton.innerText = 'Enviar'
+      }
     }
   }
 
@@ -208,6 +216,8 @@ window.addEventListener('scroll', () => {
   activeMenuSection()
   changeMenuWhenScroll()
 })
+activeMenuSection()
+changeMenuWhenScroll()
 
 /* website imagens */
 const imagens = [
@@ -267,19 +277,27 @@ imagens.forEach(function (imagem) {
   const element = document.getElementById(imagem.id)
   if (!element) return
 
-  element.addEventListener('mouseover', function () {
+  const showGif = function () {
     element.setAttribute('src', imagem.gifUrl)
-  })
-  element.addEventListener('mouseout', function () {
+  }
+  const showImage = function () {
     element.setAttribute('src', imagem.imagemUrl)
-  })
+  }
+
+  element.addEventListener('mouseover', showGif)
+  element.addEventListener('mouseout', showImage)
+  element.addEventListener('focus', showGif)
+  element.addEventListener('blur', showImage)
 })
 
 /* swiper / portfolio responsive */
+let swiperInstance = null
 
-function responsive1200() {
-  if (window.innerWidth >= 1200) {
-    const swiper = new Swiper('.swiper', {
+function toggleSwiperByViewport() {
+  const shouldUseSwiper = window.innerWidth >= 1200
+
+  if (shouldUseSwiper && !swiperInstance && typeof Swiper !== 'undefined') {
+    swiperInstance = new Swiper('.swiper', {
       navigation: {
         nextEl: '.swiper-button-next',
         prevEl: '.swiper-button-prev'
@@ -289,6 +307,22 @@ function responsive1200() {
         clickable: true
       }
     })
+    return
+  }
+
+  if (!shouldUseSwiper && swiperInstance) {
+    swiperInstance.destroy(true, true)
+    swiperInstance = null
   }
 }
-responsive1200()
+
+toggleSwiperByViewport()
+window.addEventListener('resize', toggleSwiperByViewport)
+
+/* A11y e segurança */
+const externalLinks = document.querySelectorAll('a[target="_blank"]')
+externalLinks.forEach(link => {
+  if (!link.getAttribute('rel')) {
+    link.setAttribute('rel', 'noopener noreferrer')
+  }
+})

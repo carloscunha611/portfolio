@@ -285,6 +285,7 @@ button,
 }
 
 .button a,
+.button.button-link,
 .button-contact,
 .button-contact a,
 .web-site-button a,
@@ -305,12 +306,19 @@ button,
 }
 
 .button a:hover,
+.button.button-link:hover,
 .button-contact:hover,
 .button-contact a:hover,
 .web-site-button a:hover,
 .curriculum .linkC:hover {
   transform: translateY(-2px);
   filter: brightness(1.05);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid rgba(142, 193, 255, 0.9);
+  outline-offset: 2px;
 }
 
 /* Portfolio */
